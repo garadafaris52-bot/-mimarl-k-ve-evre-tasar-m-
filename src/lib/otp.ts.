@@ -1,0 +1,15 @@
+import crypto from "crypto";
+
+export const generateOtp = () => crypto.randomInt(100000, 999999).toString();
+
+export const hashOtp = (destination: string, code: string) => {
+  const hmac = crypto.createHmac( "sha256", process.env.OTP_HMAC_SECRET!);
+  hmac.update(`${destination.toLowerCase()}:${code}`);
+  return hmac.digest("hex");
+};
+
+export const verifyOtpHash = (expected: string, actual: string) =>
+  crypto.timingSafeEqual(
+    Buffer.from(expected, "hex"),
+    Buffer.from(actual, "hex")
+  );
